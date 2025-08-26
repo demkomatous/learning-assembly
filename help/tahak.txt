@@ -1,0 +1,46 @@
+Tahák na registry (x86-64, Linux)
+
+Obecné registry:
+----------------
+RAX – hlavní akumulátor, často pro návratové hodnoty.  
+RBX – „zachovávaný“ registr, dobrý na proměnné v cyklech.  
+RCX – čítač smyček, často se používá v instrukci LOOP.  
+RDX – další obecný registr, často pro druhou část výpočtu nebo parametry.  
+RSI – zdrojový ukazatel (Source Index), často pro adresy dat.  
+RDI – cílový ukazatel (Destination Index), často pro adresy nebo parametry.  
+RBP – základní ukazatel rámce (Base Pointer), při volání funkcí drží začátek stack frame.  
+RSP – ukazatel zásobníku (Stack Pointer).  
+R8–R15 – rozšířené registry pro další použití.
+
+Speciální role při Linux syscalls:
+----------------------------------
+RAX – číslo syscallu.  
+RDI – 1. argument.  
+RSI – 2. argument.  
+RDX – 3. argument.  
+R10 – 4. argument.  
+R8 – 5. argument.  
+R9 – 6. argument.  
+
+Podregistry (části registrů):
+-----------------------------
+RAX = 64 bitů  
+EAX = spodních 32 bitů RAX  
+AX = spodních 16 bitů RAX  
+AH = horních 8 bitů z AX  
+AL = spodních 8 bitů z AX  
+
+Stejné platí pro RBX (BL, BH, BX, EBX…), RCX (CL, CH, CX, ECX…) atd.
+
+Příklad použití:
+----------------
+mov bl, 5        ; do spodních 8 bitů RBX dáme 5  
+mov al, bl       ; zkopírujeme 5 do AL  
+add al, '0'      ; převedeme číslo na znak '5'  
+mov [number], al ; uložíme do paměti
+
+Poznámka:
+---------
+- Registry jsou „rychlé šuplíčky“ procesoru.  
+- Podregistry ti dovolují sáhnout jen na část obsahu.  
+- Některé registry si musíš „hlídat“, protože po syscallu se přepíšou.

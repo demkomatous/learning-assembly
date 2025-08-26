@@ -1,0 +1,41 @@
+✅ Shrnutí jednoduchou hláškou
+Rezervuj buffer, nech RDI/RAX čisté
+Syscally piš explicitně, nepřepisuj registry
+Dočasné hodnoty do R10–R12
+Funkce dostanou argumenty v registrech, návrat v RAX
+Operátory = 1 byte
+Buffer končí nulou při stringu
+Debug: print adresy a délky
+
+Syscally – explicitně
+	- Nikdy nespoléhej na “helper” funkce, pokud přepíšou registry.
+	- Každý write a read napiš explicitně
+	- Výsledek syscallu (např. počet přečtených bytů) ulož do samostatného registru pokud ho potřebuješ později.
+
+Registry – jednoduchá pravidla
+	- Nepřepisuj RDI/RAX/RBX, pokud je potřebuješ později.
+	- Když voláš funkci:
+		- Vstup: předem ulož do registru nebo bufferu, např.:
+		- RDI – první argument
+		- RSI – druhý argument
+		- RDX – třetí argument
+		- Výstup: vždy do nového registru nebo bufferu.
+	- Používej registry jako R10, R11, R12 pro dočasné hodnoty – vyhneš se kolizím.
+
+Čtení vstupu
+	- Ulož délku RAX hned do jiného registru, pokud ji potřebuješ.
+	- Buffer musí být dost velký, aby se nevešlo nic mimo.
+
+Funkce
+- Před voláním funkce:
+	- Ulož vše, co funkce přepíše, do jiného registru, pokud ho budeš potřebovat.
+- Po návratu z funkce:
+	- Neočekávej, že registr RDI, RSI, RDX zůstane stejný.
+- Používej návratovou hodnotu jen v RAX, to je standard.
+
+- Nikdy nepřepisuj původní buffer, ze kterého čteš.
+
+- Pokud čteš jen jeden znak, buffer = 1 byte + enter.
+- Porovnávej jen byte, ne celou délku:
+	cmp byte [operator], '+'
+	je addition
