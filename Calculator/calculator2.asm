@@ -27,6 +27,8 @@ section .text
 
 _start:
     ; r10-r15 proměnné
+    ; r15 - negative flag
+    ; r10, r11 numbers
     
     ; Welcome
     mov rax, 1
@@ -110,6 +112,18 @@ _start:
     call parse_str_to_int
     mov r10, rax                        ; Číslo jako int v r10
 
+    ;mov rax, r11
+    ;mov rsi, first_number
+    ;call parse_int_to_str
+
+    ;mov rax, 1
+    ;mov rdx, rdi
+    ;mov rdi, 1
+    ;mov rsi, first_number
+    ;syscall
+
+    ;call exit_program
+
     ; Rozhodovací logika pro způsob výpočtu
     cmp byte [operator], '+'
     je addition
@@ -140,6 +154,15 @@ parse_str_to_int:
 
     xor rax, rax
     xor rdx, rdx                        ; počítadlo smyčky
+    xor r15, r15                        ; Vynulování flagu pro záborné číslo
+
+    .negative_numbers:
+        cmp byte [rsi], '-'
+        jne .parse_loop
+
+        ; Handling záporného čísla
+        mov r15, 1
+        inc rdx
 
     .parse_loop:
         cmp rdx, rdi
@@ -158,6 +181,11 @@ parse_str_to_int:
         jmp .parse_loop
 
     .done:
+        test r15, r15
+        jz .ret
+        neg rax
+
+    .ret:
         ret
 
 parse_int_to_str:
@@ -171,12 +199,12 @@ parse_int_to_str:
     xor rcx, rcx                        ; Počítadlo smyček
     mov r10, 10
 
-    xor r11, r11                        ; Vynulování flagu pro záporné číslo
+    xor r15, r15                        ; Vynulování flagu pro záporné číslo
     test rax, rax
     jns .itostr_loop                    ; Přeskočím handling záporného čísla
 
     ; Číslo je záporné
-    mov r11, 1                          ; Flag pro záborná čísla
+    mov r15, 1                          ; Flag pro záborná čísla
     neg rax
 
 
@@ -194,7 +222,7 @@ parse_int_to_str:
     ; Tady všechny samostatné stringy složím
     xor r10, r10                        ; Počítadlo smyček
 
-    cmp r11, 1
+    cmp r15, 1
     jne .save_str
 
     push '-'
